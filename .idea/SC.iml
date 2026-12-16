@@ -4,14 +4,15 @@
     <content url="file://$MODULE_DIR$">
       <sourceFolder url="file://$MODULE_DIR$/SC_Pro" isTestSource="false" />
       <excludeFolder url="file://$MODULE_DIR$/.venv" />
+      <excludeFolder url="file://$MODULE_DIR$/SC_Pro/calculator" />
+      <excludeFolder url="file://$MODULE_DIR$/SC_Pro/screenshots" />
+      <excludeFolder url="file://$MODULE_DIR$/SC_Pro/tests" />
+      <excludeFolder url="file://$MODULE_DIR$/SC_Pro/ui" />
     </content>
     <orderEntry type="jdk" jdkName="~\Desktop\python\SC\.venv" jdkType="Python SDK" />
     <orderEntry type="sourceFolder" forTests="false" />
   </component>
-  <component name="PackageRequirementsSettings" />
   <component name="PyDocumentationSettings">
     <option name="format" value="PLAIN" />
   </component>
-  <component name="ReSTService" />
-  <component name="TestRunnerService" />
 </module>
