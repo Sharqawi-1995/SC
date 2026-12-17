@@ -1,6 +1,33 @@
+from calculator.engine import e, pi
 from calculator.errors import CalculatorError
 
 OPERATOR_CHARS = "+-*/^%()!"
+FUNCTIONS = {
+    "sin": "sin",
+    "cos": "cos",
+    "tan": "tan",
+    "log": "log10",
+    "ln": "ln",
+    "sqrt": "sqrt",
+}
+CONSTANTS = {"pi": pi, "e": e}
+KNOWN_WORDS = sorted(
+    list(FUNCTIONS) + list(CONSTANTS) + ["mod", "x"], key=len, reverse=True
+)
+
+
+def split_word(word):
+    parts = []
+    while word:
+        for name in KNOWN_WORDS:
+            if word.startswith(name):
+                parts.append(name)
+                word = word[len(name) :]
+                break
+        else:
+            return None
+    return parts
+
 
 def tokenize(text):
     tokens = []
