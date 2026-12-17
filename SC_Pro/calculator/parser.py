@@ -28,6 +28,14 @@ def split_word(word):
             return None
     return parts
 
+def word_token(name):
+    if name in FUNCTIONS:
+        return ("func", name)
+    if name in CONSTANTS:
+        return ("const", name)
+    if name == "mod":
+        return ("op", "mod")
+    return ("var", "x")
 
 def tokenize(text):
     tokens = []
@@ -47,6 +55,16 @@ def tokenize(text):
         elif ch in OPERATOR_CHARS:
             tokens.append(("op", ch))
             pos += 1
+        elif ch.isalpha():
+            start = pos
+            while pos < len(text) and text[pos].isalpha():
+                pos += 1
+            word = text[start:pos].lower()
+            parts = split_word(word)
+            if parts is None:
+                raise CalculatorError(f"Unknown word: {word}")
+            for part in parts:
+                tokens.append(word_token(part))
         else:
             raise CalculatorError(f"Unexpected character: {ch}")
     return tokens
