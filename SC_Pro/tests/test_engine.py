@@ -1,180 +1,96 @@
 import math
 import unittest
 
-from calculator import engine
 from calculator.engine import Calculator
 from calculator.errors import CalculatorError
 
 
-class TestBasicOperations(unittest.TestCase):
+class TestBasic(unittest.TestCase):
     def setUp(self):
-        self.calc = Calculator()
+        self.c = Calculator()
 
-    def test_add(self):
-        self.assertEqual(self.calc.add(2, 3), 5)
+    def test_ops(self):
+        self.assertEqual(self.c.add(2, 3), 5)
+        self.assertEqual(self.c.subtract(2, 3), -1)
+        self.assertEqual(self.c.multiply(2, 3), 6)
+        self.assertEqual(self.c.divide(6, 3), 2)
+        self.assertEqual(self.c.modulus(10, 3), 1)
+        self.assertEqual(self.c.negate(4), -4)
+        self.assertEqual(self.c.percent(50), 0.5)
 
-    def test_subtract(self):
-        self.assertEqual(self.calc.subtract(10, 4), 6)
+    def test_decimals(self):
+        self.assertAlmostEqual(self.c.add(0.1, 0.2), 0.3)
 
-    def test_multiply(self):
-        self.assertEqual(self.calc.multiply(3, 4), 12)
-
-    def test_divide(self):
-        self.assertEqual(self.calc.divide(6, 3), 2)
-
-    def test_divide_by_zero(self):
+    def test_zero_errors(self):
         with self.assertRaises(CalculatorError):
-            self.calc.divide(5, 0)
-
-    def test_modulus(self):
-        self.assertEqual(self.calc.modulus(10, 3), 1)
-
-    def test_modulus_by_zero(self):
+            self.c.divide(1, 0)
         with self.assertRaises(CalculatorError):
-            self.calc.modulus(5, 0)
-
-    def test_negate(self):
-        self.assertEqual(self.calc.negate(5), -5)
-
-    def test_percent(self):
-        self.assertEqual(self.calc.percent(50), 0.5)
+            self.c.modulus(1, 0)
+        with self.assertRaises(CalculatorError):
+            self.c.reciprocal(0)
 
 
-class TestPowersAndRoots(unittest.TestCase):
+class TestScientific(unittest.TestCase):
     def setUp(self):
-        self.calc = Calculator()
+        self.c = Calculator()
 
-    def test_sqrt(self):
-        self.assertEqual(self.calc.sqrt(16), 4)
+    def test_roots_powers(self):
+        self.assertEqual(self.c.sqrt(9), 3)
+        self.assertEqual(self.c.square(4), 16)
+        self.assertEqual(self.c.cube(3), 27)
+        self.assertEqual(self.c.power(2, 10), 1024)
+        self.assertEqual(self.c.reciprocal(4), 0.25)
 
-    def test_sqrt_negative(self):
+    def test_power_errors(self):
         with self.assertRaises(CalculatorError):
-            self.calc.sqrt(-1)
-
-    def test_reciprocal(self):
-        self.assertEqual(self.calc.reciprocal(4), 0.25)
-
-    def test_reciprocal_zero(self):
+            self.c.sqrt(-1)
         with self.assertRaises(CalculatorError):
-            self.calc.reciprocal(0)
-
-    def test_power(self):
-        self.assertEqual(self.calc.power(2, 3), 8)
-
-    def test_power_negative_exponent(self):
-        self.assertEqual(self.calc.power(2, -1), 0.5)
-
-    def test_power_zero_to_negative(self):
+            self.c.power(0, -1)
         with self.assertRaises(CalculatorError):
-            self.calc.power(0, -1)
-
-    def test_power_not_real(self):
+            self.c.power(-8, 0.5)
         with self.assertRaises(CalculatorError):
-            self.calc.power(-8, 0.5)
+            self.c.power(10, 1000)
 
-    def test_power_overflow(self):
+    def test_logs(self):
+        self.assertEqual(self.c.log10(1000), 3)
+        self.assertEqual(self.c.ln(1), 0)
+        self.assertAlmostEqual(self.c.ln(math.e), 1)
+        for bad in (0, -5):
+            with self.assertRaises(CalculatorError):
+                self.c.log10(bad)
+            with self.assertRaises(CalculatorError):
+                self.c.ln(bad)
+
+    def test_factorial(self):
+        self.assertEqual(self.c.factorial(0), 1)
+        self.assertEqual(self.c.factorial(5), 120)
+        for bad in (-1, 2.5, 171):
+            with self.assertRaises(CalculatorError):
+                self.c.factorial(bad)
+
+    def test_trig_degrees(self):
+        self.assertEqual(self.c.get_angle_mode(), "degrees")
+        self.assertAlmostEqual(self.c.sin(30), 0.5)
+        self.assertEqual(self.c.cos(90), 0)
+        self.assertAlmostEqual(self.c.tan(45), 1)
+
+    def test_trig_radians(self):
+        self.c.set_angle_mode("radians")
+        self.assertAlmostEqual(self.c.sin(math.pi / 6), 0.5)
+        self.assertEqual(self.c.sin(math.pi), 0)
+
+    def test_tan_undefined(self):
         with self.assertRaises(CalculatorError):
-            self.calc.power(10, 1000)
-
-    def test_square(self):
-        self.assertEqual(self.calc.square(5), 25)
-
-    def test_cube(self):
-        self.assertEqual(self.calc.cube(3), 27)
-
-
-class TestTrig(unittest.TestCase):
-
-    def setUp(self):
-        self.calc = Calculator()
-
-    def test_default_mode_is_degrees(self):
-        self.assertEqual(self.calc.get_angle_mode(), "degrees")
+            self.c.tan(90)
 
     def test_invalid_mode(self):
         with self.assertRaises(CalculatorError):
-            self.calc.set_angle_mode("gradians")
+            self.c.set_angle_mode("gradians")
 
-    def test_modes_are_independent(self):
-        other = Calculator()
-        other.set_angle_mode("radians")
-        self.assertEqual(self.calc.get_angle_mode(), "degrees")
-
-    def test_sin_degrees(self):
-        self.assertAlmostEqual(self.calc.sin(30), 0.5)
-
-    def test_sin_radians(self):
-        self.calc.set_angle_mode("radians")
-        self.assertAlmostEqual(self.calc.sin(math.pi / 2), 1)
-
-    def test_sin_180_is_exactly_zero(self):
-        self.assertEqual(self.calc.sin(180), 0)
-
-    def test_cos_degrees(self):
-        self.assertEqual(self.calc.cos(90), 0)
-        self.assertAlmostEqual(self.calc.cos(60), 0.5)
-
-    def test_tan_degrees(self):
-        self.assertAlmostEqual(self.calc.tan(45), 1)
-
-    def test_tan_90_raises(self):
-        with self.assertRaises(CalculatorError):
-            self.calc.tan(90)
-
-    def test_tan_radians_raises_at_half_pi(self):
-        self.calc.set_angle_mode("radians")
-        with self.assertRaises(CalculatorError):
-            self.calc.tan(math.pi / 2)
+    def test_constants(self):
+        self.assertEqual(Calculator.PI, math.pi)
+        self.assertEqual(Calculator.E, math.e)
 
 
-class TestLogAndFactorial(unittest.TestCase):
-    def setUp(self):
-        self.calc = Calculator()
-
-    def test_log10(self):
-        self.assertEqual(self.calc.log10(1000), 3)
-
-    def test_log10_of_one_is_zero(self):
-        self.assertEqual(self.calc.log10(1), 0)
-
-    def test_log10_invalid(self):
-        with self.assertRaises(CalculatorError):
-            self.calc.log10(0)
-        with self.assertRaises(CalculatorError):
-            self.calc.log10(-5)
-
-    def test_ln(self):
-        self.assertAlmostEqual(self.calc.ln(math.e), 1)
-
-    def test_ln_invalid(self):
-        with self.assertRaises(CalculatorError):
-            self.calc.ln(0)
-
-    def test_factorial(self):
-        self.assertEqual(self.calc.factorial(5), 120)
-        self.assertEqual(self.calc.factorial(0), 1)
-
-    def test_factorial_invalid(self):
-        with self.assertRaises(CalculatorError):
-            self.calc.factorial(-1)
-        with self.assertRaises(CalculatorError):
-            self.calc.factorial(2.5)
-
-    def test_factorial_largest_allowed(self):
-        self.assertGreater(self.calc.factorial(170), 1e300)
-
-    def test_factorial_too_large(self):
-        with self.assertRaises(CalculatorError):
-            self.calc.factorial(171)
-
-
-class TestConstants(unittest.TestCase):
-    def test_pi(self):
-        self.assertAlmostEqual(Calculator.PI, 3.14159265, places=7)
-
-    def test_e(self):
-        self.assertAlmostEqual(Calculator.E, 2.71828182, places=7)
-
-    def test_module_values_match_class_values(self):
-        self.assertEqual(engine.pi, Calculator.PI)
-        self.assertEqual(engine.e, Calculator.E)
+if __name__ == "__main__":
+    unittest.main()

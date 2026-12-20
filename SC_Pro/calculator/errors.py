@@ -1,5 +1,5 @@
-"""Custom exception used by the whole calculator."""
+"""Custom exception used by every layer of the calculator."""
 
 
 class CalculatorError(Exception):
-    """Raised when a calculation or an expression is invalid."""
+    """Raised when a calculation or expression is invalid."""
